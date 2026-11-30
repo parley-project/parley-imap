@@ -628,6 +628,45 @@ public class TestImapClient {
 		dir.delete();
 	}
 
+	/** save, get and put work on any file system, not only a local one (here: memory). */
+	@Test
+	public void testCliFilesAreFileSources() throws Exception {
+		String box = newMailbox("CliMem");
+		us.bringardner.parley.files.memory.MemoryFileSourceFactory mem = new us.bringardner.parley.files.memory.MemoryFileSourceFactory();
+		try (OutputStream o = mem.createFileSource("/in.eml").getOutputStream()) {
+			o.write(bytes(TestImapServer.MULTIPART));
+		}
+		ByteArrayOutputStream outBytes = new ByteArrayOutputStream();
+		try (ImapClient c = login()) {
+			ImapCli cli = new ImapCli(c, new java.io.BufferedReader(new java.io.StringReader("")),
+					new PrintStream(outBytes, true, "UTF-8")) {
+				@Override
+				protected FileSource file(String path) throws IOException {
+					return mem.createFileSource(path);
+				}
+			};
+			assertTrue(cli.execute("create " + box));
+			assertTrue(cli.execute("put " + box + " /in.eml"));
+			assertTrue(cli.execute("select " + box));
+			assertTrue(cli.execute("save 1 /out.eml"));
+			assertTrue(cli.execute("get 1 2 /part.bin"));
+			assertFalse(cli.execute("put " + box + " /missing.eml"));
+			assertTrue(cli.execute("rm 1"));
+			assertTrue(cli.execute("close"));
+			assertTrue(cli.execute("delete " + box));
+		}
+		String out = outBytes.toString("UTF-8");
+		assertTrue(out.contains("Appended "), out);
+		assertTrue(out.contains("Saved ") && out.contains(" to /out.eml"), out);
+		assertTrue(out.contains("No file /missing.eml"), out);
+		try (InputStream in = mem.createFileSource("/out.eml").getInputStream()) {
+			assertArrayEquals(bytes(TestImapServer.MULTIPART), in.readAllBytes());
+		}
+		try (InputStream in = mem.createFileSource("/part.bin").getInputStream()) {
+			assertArrayEquals(new byte[] {0, 1, 2, 3, 4}, in.readAllBytes());
+		}
+	}
+
 	/** A {@code @file:} reference to a file (readable by its owner only) holding this password: ImapCli's --password */
 	private static String passwordFile(String password) throws IOException {
 		java.nio.file.Path f;
