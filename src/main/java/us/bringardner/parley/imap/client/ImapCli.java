@@ -4,9 +4,6 @@ import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
 import java.io.Console;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -23,6 +20,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import us.bringardner.parley.files.FileSource;
+import us.bringardner.parley.files.FileSourceFactory;
 import us.bringardner.parley.mail.Address;
 import us.bringardner.parley.net.client.DynamicTrustManager;
 import us.bringardner.parley.core.util.Hex;
@@ -468,10 +467,10 @@ public class ImapCli {
 			break;
 		case "save": {
 			need(a, 2, "save UID FILE");
-			File f = new File(a.get(1));
-			try (OutputStream o = new BufferedOutputStream(new FileOutputStream(f))) {
+			FileSource f = file(a.get(1));
+			try (OutputStream o = new BufferedOutputStream(f.getOutputStream())) {
 				long n = client.fetchMessage(uid(a.get(0)), o, false, null);
-				out.println("Saved " + size(n) + " to " + f);
+				out.println("Saved " + size(n) + " to " + a.get(1));
 			}
 			break;
 		}
@@ -525,11 +524,11 @@ public class ImapCli {
 		case "put":
 		case "append": {
 			need(a, 2, "put MAILBOX FILE [FLAG...]");
-			File f = new File(a.get(1));
+			FileSource f = file(a.get(1));
 			if (!f.isFile()) {
-				throw new IllegalArgumentException("No file " + f);
+				throw new IllegalArgumentException("No file " + a.get(1));
 			}
-			try (InputStream fin = new BufferedInputStream(new FileInputStream(f))) {
+			try (InputStream fin = new BufferedInputStream(f.getInputStream())) {
 				long uid = client.append(a.get(0), fin, f.length(), a.subList(2, a.size()),
 						Instant.ofEpochMilli(f.lastModified()), null);
 				out.println("Appended " + size(f.length()) + (uid > 0 ? " as UID " + uid : ""));
@@ -703,6 +702,32 @@ public class ImapCli {
 		}
 	}
 
+	/**
+	 * The file a command names: a URL (sftp://..., memory://...) is that file system's, any other path the
+	 * default one's (relative to its current directory), as for a script. Overridden by the tests.
+	 */
+	protected FileSource file(String path) throws IOException {
+		FileSource f = path.matches("[a-zA-Z][a-zA-Z0-9+.-]+://.*")
+				? FileSourceFactory.getFileSource(path)
+				: FileSourceFactory.getDefaultFactory().createFileSource(path);
+		if (f == null) {
+			throw new IOException("Can't open " + path);
+		}
+		return f;
+	}
+
+	/**
+	 * The last name of a path, whichever way it is written (a part's file name comes from the sender, who
+	 * may use / or \\): java.io.File cuts only at this machine's separator.
+	 */
+	static String nameOf(String path) {
+		int end = path.length();
+		while (end > 0 && (path.charAt(end - 1) == '/' || path.charAt(end - 1) == '\\')) {
+			end--;
+		}
+		return path.substring(Math.max(path.lastIndexOf('/', end - 1), path.lastIndexOf('\\', end - 1)) + 1, end);
+	}
+
 	private void getPart(long uid, String number, String fileName) throws IOException {
 		BodyPart part = null;
 		BodyPart root = summary(uid).getStructure();
@@ -720,13 +745,18 @@ public class ImapCli {
 		if (name == null) {
 			name = "part-" + uid + "-" + number;
 		}
-		File f = new File(name);
+		String target = name;
 		if (fileName == null) {
-			f = new File(f.getName()); // never a path from the message
+			// never a path from the message
+			target = nameOf(name);
+			if (target.isEmpty() || target.equals(".") || target.equals("..")) {
+				target = "part-" + uid + "-" + number;
+			}
 		}
-		try (OutputStream o = new BufferedOutputStream(new FileOutputStream(f))) {
+		FileSource f = file(target);
+		try (OutputStream o = new BufferedOutputStream(f.getOutputStream())) {
 			long n = client.fetchPart(uid, part, o, null);
-			out.println("Saved " + size(n) + " to " + f);
+			out.println("Saved " + size(n) + " to " + target);
 		}
 	}
 
