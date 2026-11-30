@@ -2,6 +2,12 @@
 
 ## parley-imap 2.0.0 (unreleased)
 
+### Changed (2026-11-29: ImapCli files are FileSources)
+
+- **`ImapCli` `save`, `get` and `put` use `FileSource`**, not `java.io.File`: a path is on the default file system (as
+  before), a URL (`sftp://...`) on its own, so a message can be saved to, or appended from, any file system.
+- **A part's own file name is cut at `/` and `\`**, so a name like `..\..\x` from the sender is saved as `x` on any host.
+
 ### Changed (2026-11-11: session IDs in the log, To-Do 19.7)
 
 - **LOGOUT says so in the log**: with parley-net's session IDs, the server's disconnect line for a session
