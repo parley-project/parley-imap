@@ -5,8 +5,8 @@ import java.util.Base64;
 
 /**
  * The modified UTF-7 of IMAP4rev1 mailbox names (RFC 3501 section 5.1.3,
- * RFC 9051 appendix A.1): printable ASCII except "&" stands for itself, "&" is
- * "&-", and anything else is UTF-16 in base64 (with "," for "/") between "&"
+ * RFC 9051 appendix A.1): printable ASCII except "&amp;" stands for itself, "&amp;" is
+ * "&amp;-", and anything else is UTF-16 in base64 (with "," for "/") between "&amp;"
  * and "-".
  */
 public final class ModifiedUtf7 {
