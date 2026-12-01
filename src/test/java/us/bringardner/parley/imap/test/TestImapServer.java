@@ -35,7 +35,7 @@ import us.bringardner.parley.files.FileSourceFactory;
 import us.bringardner.parley.net.sasl.ISaslClient;
 import us.bringardner.parley.net.sasl.ScramMechanism;
 import us.bringardner.parley.net.server.FileUserRegistry;
-import us.bringardner.parley.net.server.IServer;
+import us.bringardner.parley.net.server.Server;
 import us.bringardner.parley.imap.server.ImapServer;
 import us.bringardner.parley.net.ServerTestSupport;
 import us.bringardner.parley.logging.testing.ErrorsExpected;
@@ -62,7 +62,7 @@ public class TestImapServer {
 			System.setProperty(prefix + ".keyStorePassword", ServerTestSupport.KEYSTORE_PASSWORD);
 			System.setProperty(prefix + ".keyStoreType", "PKCS12");
 			System.setProperty(prefix + "." + FileUserRegistry.PROP_FILE_NAME, ACL_FILE);
-			System.setProperty(prefix + "." + IServer.AUTHENTICATION_PROVIDER_PROPERTY, FileUserRegistry.class.getName());
+			System.setProperty(prefix + "." + Server.AUTHENTICATION_PROVIDER_PROPERTY, FileUserRegistry.class.getName());
 		}
 		root = FileSourceFactory.getDefaultFactory().createTempDirectory("imaptest");
 		us.bringardner.parley.mail.store.MailLocks.writeStoreSettings(root, us.bringardner.parley.net.lock.Sharing.OFF);
