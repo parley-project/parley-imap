@@ -354,32 +354,32 @@ public class TestImapServer {
 
 	@Test
 	public void testAutologout() throws Exception {
-		int old = server.getAutologout();
-		server.setAutologout(1500);
+		long old = server.getMaxIdleTime();
+		server.setMaxIdleTime(1500);
 		try (ImapClient c = connect()) {
 			long start = System.currentTimeMillis();
 			assertEquals("* BYE Autologout; idle for too long", c.readLine());
 			assertTrue(System.currentTimeMillis() - start >= 1000);
 			assertNull(c.readLine());
 		} finally {
-			server.setAutologout(old);
+			server.setMaxIdleTime(old);
 		}
 	}
 
 	@Test
 	public void testIdleIsLoggedOutAfterAutologout() throws Exception {
 		reset("tony");
-		int old = server.getAutologout();
+		long old = server.getMaxIdleTime();
 		try (ImapClient c = login("tony", "secret")) {
 			c.ok("SELECT INBOX");
-			server.setAutologout(1500);
+			server.setMaxIdleTime(1500);
 			c.send("i1 IDLE");
 			assertEquals("+ idling", c.readLine());
 			// RFC 9051 section 6.3.13: an idling client is still logged out after autologout
 			assertEquals("* BYE Autologout; idle for too long", c.readLine());
 			assertNull(c.readLine());
 		} finally {
-			server.setAutologout(old);
+			server.setMaxIdleTime(old);
 		}
 	}
 

@@ -238,7 +238,7 @@ public class ImapRequestProcessor extends AbstractMailProcessor implements IMAP 
 		if (idling) {
 			return false; // IDLE polls for mailbox changes
 		}
-		return !isIdleTooLong(); // the server's limit, set from autologout
+		return !isIdleTooLong(); // the server's limit (its maxIdleTime)
 	}
 
 	/** The client was last heard from when the reader last received a byte. */

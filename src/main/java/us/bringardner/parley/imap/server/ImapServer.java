@@ -54,12 +54,8 @@ public class ImapServer extends AbstractMailServer implements IMAP {
 	public static final String DEFAULT_ROOT_WINDOWS = "C:/pop3";
 	public static final String DEFAULT_ROOT = "/pop3";
 
-	/** RFC 9051 section 5.4: at least 30 minutes. */
-	public static final int DEFAULT_AUTOLOGOUT = 30 * 60 * 1000;
-	/** A server's idle time setting, after its prefix ({@value #IMAP_PREFIX} or {@value #IMAPS_PREFIX}) */
-	public static final String AUTOLOGOUT = "autologout";
-	/** The IMAP (port 143) server's {@link #AUTOLOGOUT} */
-	public static final String AUTOLOGOUT_PROP = IMAP_PREFIX + "." + AUTOLOGOUT;
+	/** RFC 9051 section 5.4: at least 30 minutes. The default of {@code maxIdleTime}: a session idle this long is logged out. */
+	public static final long DEFAULT_IMAP_MAX_IDLE_TIME = 30 * 60 * 1000L;
 	public static final int DEFAULT_LOGIN_FAILURE_DELAY = 1000;
 	/** Refuse LOGIN and AUTHENTICATE until STARTTLS (LOGINDISABLED); after the server's prefix. */
 	public static final String REQUIRE_TLS = "requireTls";
@@ -81,10 +77,10 @@ public class ImapServer extends AbstractMailServer implements IMAP {
 
 	private final MailboxRegistry registry = MailboxRegistry.get();
 
-	/** The session loop closes a session idle for the autologout time. */
+	/** The session loop closes a session idle for the idle time (maxIdleTime). */
 	@Override
-	protected void onAutologoutChanged(int autologout) {
-		setMaxIdleConnection(autologout);
+	protected long getDefaultMaxIdleTime() {
+		return DEFAULT_IMAP_MAX_IDLE_TIME;
 	}
 
 	public ImapServer(int port, String name, boolean secure) {
@@ -178,9 +174,6 @@ public class ImapServer extends AbstractMailServer implements IMAP {
 
 	/** This server's own settings, read when it is made and again when the start has read its file */
 	private void readServerSettings() {
-		initAutologout(propertyName(AUTOLOGOUT), DEFAULT_AUTOLOGOUT);
-		// the session loop closes a session idle for this long (AbstractCommandProcessor.isIdleTooLong)
-		setMaxIdleConnection(getAutologout());
 		setRequireTls(getBooleanProperty(propertyName(REQUIRE_TLS), false));
 		initMaildropRoot(FILE_SOURCE_PROP, null, ROOT_PROP, null, DEFAULT_ROOT, DEFAULT_ROOT_WINDOWS);
 	}

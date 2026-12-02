@@ -2,6 +2,11 @@
 
 ## parley-imap 2.0.0 (unreleased)
 
+### Changed (2026-12-02: the idle time is `maxIdleTime`)
+
+- **`parley.mail.imap.autologout` is now `maxIdleTime`** (default 30 minutes, `ImapServer.DEFAULT_IMAP_MAX_IDLE_TIME`; `setMaxIdleTime()`).
+  `AUTOLOGOUT`, `AUTOLOGOUT_PROP`, `DEFAULT_AUTOLOGOUT` and `setAutologout()` are removed.
+
 ### Changed (2026-11-29: ImapCli files are FileSources)
 
 - **`ImapCli` `save`, `get` and `put` use `FileSource`**, not `java.io.File`: a path is on the default file system (as
