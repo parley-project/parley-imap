@@ -131,7 +131,7 @@ index (`.imap-shares`, kept by parley-mail when ACLs change). A user can CREATE 
 | `parley.mail.imap.port` | 143 | Port (used by `ImapServer.main`) |
 | `parley.mail.imaps.port` | 993 | Port of IMAP with implicit TLS (`imaps`, which runs when `parley.servers` lists it and it has a key store) |
 | `parley.mail.root` | (required) | Maildrop root, shared with POP3 and SMTP; the store has its own settings (see parley-mail) |
-| `parley.mail.fileSource` | the default factory | FileSource factory for the root |
+| `parley.mail.dataStore` | none | Where the servers keep their data: a path on the default file system or a `filesource:` URL (any file system). `parley.mail.root` is a path inside it; with no root the data store is the root |
 | `parley.mail.imap.maxIdleTime` | `30m` | Idle sessions get `* BYE` and are closed (a duration: `45m`, `1h`; a bare number is ms; 0 never). RFC 9051 requires at least 30 minutes. `setMaxIdleTime()` |
 | `parley.mail.imap.loginFailureDelay` | 1000 ms | Delay before replying to a failed login (parley-net counts them). The connection is closed, after `* BYE`, after `maxLoginAttempts` failures (3). `setLoginFailureDelay()` |
 | `parley.mail.imap.requireTls` | false | Advertise LOGINDISABLED and refuse LOGIN and AUTHENTICATE until STARTTLS. `setRequireTls()` |

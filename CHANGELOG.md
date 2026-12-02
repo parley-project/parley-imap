@@ -2,6 +2,10 @@
 
 ## parley-imap 2.0.0 (unreleased)
 
+### Changed (2026-12-02: the DataStore)
+
+- **`FILE_SOURCE_PROP` is removed**, with the `fileSource` setting; the IMAP server's root is a path inside the suite's DataStore (`parley.mail.dataStore`, see parley-mail).
+
 ### Changed (2026-12-02: the idle time is `maxIdleTime`)
 
 - **`parley.mail.imap.autologout` is now `maxIdleTime`** (default 30 minutes, `ImapServer.DEFAULT_IMAP_MAX_IDLE_TIME`; `setMaxIdleTime()`).

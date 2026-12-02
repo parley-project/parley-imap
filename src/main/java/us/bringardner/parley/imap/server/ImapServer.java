@@ -50,9 +50,6 @@ public class ImapServer extends AbstractMailServer implements IMAP {
 	public static final String CONFIG_PROP = IMAP_PREFIX + ".configFile";
 	/** The maildrop root, shared with POP3 and SMTP so the servers share mail. */
 	public static final String ROOT_PROP = MAIL_ROOT_PROP;
-	public static final String FILE_SOURCE_PROP = MAIL_FILE_SOURCE_PROP;
-	public static final String DEFAULT_ROOT_WINDOWS = "C:/pop3";
-	public static final String DEFAULT_ROOT = "/pop3";
 
 	/** RFC 9051 section 5.4: at least 30 minutes. The default of {@code maxIdleTime}: a session idle this long is logged out. */
 	public static final long DEFAULT_IMAP_MAX_IDLE_TIME = 30 * 60 * 1000L;
@@ -175,7 +172,6 @@ public class ImapServer extends AbstractMailServer implements IMAP {
 	/** This server's own settings, read when it is made and again when the start has read its file */
 	private void readServerSettings() {
 		setRequireTls(getBooleanProperty(propertyName(REQUIRE_TLS), false));
-		initMaildropRoot(FILE_SOURCE_PROP, null, ROOT_PROP, null, DEFAULT_ROOT, DEFAULT_ROOT_WINDOWS);
 	}
 
 	@Override
