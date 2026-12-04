@@ -112,7 +112,7 @@ public class ImapRequestProcessor extends AbstractMailProcessor implements IMAP 
 	 * session ends with replyClosing(IDLE), {@code * BYE Autologout}.
 	 */
 	@Override
-	protected IRequestContext readRequest() throws IOException {
+	public IRequestContext readRequest() throws IOException {
 		while (true) {
 			try {
 				return reader.read();
