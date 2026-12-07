@@ -20,7 +20,7 @@ import us.bringardner.parley.mail.store.AnotherServer;
 import us.bringardner.parley.mail.store.Mailbox;
 import us.bringardner.parley.mail.store.MessageInfo;
 import us.bringardner.parley.net.server.FileUserRegistry;
-import us.bringardner.parley.net.server.Server;
+import us.bringardner.parley.net.server.BlockingServer;
 import us.bringardner.parley.net.ServerTestSupport;
 
 /** An IMAP server on a store shared with another server ({@code parley.mail.sharedStore=cluster}). */
@@ -38,7 +38,7 @@ public class TestSharedImapStore {
 		System.setProperty("parley.mail.imap.keyStorePassword", ServerTestSupport.KEYSTORE_PASSWORD);
 		System.setProperty("parley.mail.imap.keyStoreType", "PKCS12");
 		System.setProperty("parley.mail.imap." + FileUserRegistry.PROP_FILE_NAME, ACL_FILE);
-		System.setProperty("parley.mail.imap." + Server.AUTHENTICATION_PROVIDER_PROPERTY, FileUserRegistry.class.getName());
+		System.setProperty("parley.mail.imap." + BlockingServer.AUTHENTICATION_PROVIDER_PROPERTY, FileUserRegistry.class.getName());
 		root = FileSourceFactory.getDefaultFactory().createTempDirectory("imapshared");
 		server = new ImapServer(0, ImapServer.IMAP_NAME, false);
 		server.setStoreSharing(us.bringardner.parley.net.lock.Sharing.CLUSTER); // the application tells it
