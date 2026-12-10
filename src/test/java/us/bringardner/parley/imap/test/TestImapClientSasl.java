@@ -21,6 +21,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import us.bringardner.parley.iam.ScramCredentials;
 import us.bringardner.parley.imap.client.ImapClient;
 import us.bringardner.parley.imap.client.ImapClientConfig;
 import us.bringardner.parley.imap.client.ImapClientConfig.Security;
@@ -31,7 +32,6 @@ import us.bringardner.parley.net.sasl.SaslEncoding;
 import us.bringardner.parley.net.sasl.SaslOutcome;
 import us.bringardner.parley.net.sasl.SaslServerDriver;
 import us.bringardner.parley.net.sasl.SaslStep;
-import us.bringardner.parley.net.sasl.ScramCredentials;
 import us.bringardner.parley.net.sasl.ScramMechanism;
 
 /**
