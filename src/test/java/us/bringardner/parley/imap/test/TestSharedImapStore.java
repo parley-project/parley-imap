@@ -37,7 +37,7 @@ public class TestSharedImapStore {
 		System.setProperty("parley.mail.imap.keyStoreName", keystore);
 		System.setProperty("parley.mail.imap.keyStorePassword", ServerTestSupport.KEYSTORE_PASSWORD);
 		System.setProperty("parley.mail.imap.keyStoreType", "PKCS12");
-		System.setProperty("parley.mail.imap." + FileUserRegistry.PROP_FILE_NAME, ACL_FILE);
+		System.setProperty("parley.mail.imap." + FileUserRegistry.PROPERTY_FILE, ACL_FILE);
 		System.setProperty("parley.mail.imap." + BlockingServer.AUTHENTICATION_PROVIDER_PROPERTY, FileUserRegistry.class.getName());
 		root = FileSourceFactory.getDefaultFactory().createTempDirectory("imapshared");
 		server = new ImapServer(0, ImapServer.IMAP_NAME, false);

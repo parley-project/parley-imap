@@ -23,8 +23,8 @@ import us.bringardner.parley.mail.store.ShareIndex;
  * Mail is shared with Pop3Server: the maildrop root is the same, a user's INBOX
  * is their POP3 maildrop, and the user's other mailboxes are kept under it (see
  * {@link MailStore}). Users come from the server's parley-iam user registry: one given with
- * {@code setUserRegistry} (parley-mail reads {@code parley.mail.users} into one), or the class
- * {@code parley.mail.imap.authenticationProvider} names (parley-net's FileUserRegistry, say). With
+ * {@code setUserRegistry}, or the class
+ * {@code parley.mail.imap.authenticationProvider} names (else {@code parley.iam.registry}) (parley-net's FileUserRegistry, say). With
  * none, a login is a configuration error, not a refused login. The registry decides the
  * permissions: read is needed to log in, write to change anything; when it can't answer, the
  * client gets NO [UNAVAILABLE] (RFC 5530), never a refusal. Failed logins are counted and

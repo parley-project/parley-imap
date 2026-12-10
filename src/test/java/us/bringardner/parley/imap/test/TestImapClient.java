@@ -85,7 +85,7 @@ public class TestImapClient {
 			System.setProperty(prefix + ".keyStoreName", KEYSTORE);
 			System.setProperty(prefix + ".keyStorePassword", ServerTestSupport.KEYSTORE_PASSWORD);
 			System.setProperty(prefix + ".keyStoreType", "PKCS12");
-			System.setProperty(prefix + "." + FileUserRegistry.PROP_FILE_NAME, ACL_FILE);
+			System.setProperty(prefix + "." + FileUserRegistry.PROPERTY_FILE, ACL_FILE);
 			System.setProperty(prefix + "." + BlockingServer.AUTHENTICATION_PROVIDER_PROPERTY, FileUserRegistry.class.getName());
 		}
 		root = FileSourceFactory.getDefaultFactory().createTempDirectory("imapclienttest");

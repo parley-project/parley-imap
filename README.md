@@ -92,7 +92,7 @@ select it again. See "Several servers on one store" in the parley-mail README.
 
 ### Users and permissions
 
-Users come from the server's parley-iam user registry, as for Pop3Server: one given with `setUserRegistry` (parley-mail reads `parley.mail.users` into a parley-net `FileUserRegistry`), or the class the `parley.mail.imap.authenticationProvider` property names (e.g. `FileUserRegistry` with `parley.mail.imap.userFile`). With no registry a login is a configuration error, not a refused login. The registry decides the permissions: `read` is needed to log in (without it, `NO [AUTHORIZATIONFAILED]`). `write` is needed for any change: without it, SELECT opens mailboxes read-only, and APPEND, CREATE, DELETE and RENAME get `NO [NOPERM]`. A user's `maildrop` attribute names the INBOX directory. User names and passwords are prepared with SASLprep (RFC 4013), as for POP3.
+Users come from the server's parley-iam user registry, as for Pop3Server: one given with `setUserRegistry` (or the class `parley.iam.registry` names, which every parley-net server makes when it starts), or the class the `parley.mail.imap.authenticationProvider` property names (e.g. `FileUserRegistry` with `parley.mail.imap.file`, else `parley.iam.registry.file`). With no registry a login is a configuration error, not a refused login. The registry decides the permissions: `read` is needed to log in (without it, `NO [AUTHORIZATIONFAILED]`). `write` is needed for any change: without it, SELECT opens mailboxes read-only, and APPEND, CREATE, DELETE and RENAME get `NO [NOPERM]`. A user's `maildrop` attribute names the INBOX directory. User names and passwords are prepared with SASLprep (RFC 4013), as for POP3.
 
 When the registry can't answer (its database is down, say), a login, a permission check or a user lookup gets `NO [UNAVAILABLE]` (RFC 5530): never `NO [AUTHENTICATIONFAILED]` or a denial, and not counted as a failed login. Failed logins (a wrong password, a wrong SCRAM proof, a user without `read`) are counted and answered late by parley-net (`loginFailureDelay`, `maxLoginAttempts`); after the last one the server says `* BYE Too many failed logins` and closes the connection.
 
@@ -138,7 +138,7 @@ index (`.imap-shares`, kept by parley-mail when ACLs change). A user can CREATE 
 | `parley.mail.imap.appendLimit` | 104857600 | Largest message APPEND accepts; larger ones get `NO [TOOBIG]`. `setAppendLimit()` |
 | `parley.mail.imap.defaultMailboxes` | true | Create the special-use mailboxes for new users |
 | `parley.mail.imap.keyStoreName`, `parley.mail.imap.keyStorePassword`, `parley.mail.imap.keyStoreType` | none | Key store for STARTTLS and implicit TLS. STARTTLS is offered only when one is configured. |
-| `parley.mail.imap.*` | | The listener's own settings use its prefix: the key store, the limits of parley-core's `AbstractCoreServer` (`maxConnections`, `maxLoginAttempts`, ...) and the user registry (`authenticationProvider`, `userFile`). A server with implicit TLS uses `parley.mail.imaps`. |
+| `parley.mail.imap.*` | | The listener's own settings use its prefix: the key store, the limits of parley-core's `AbstractCoreServer` (`maxConnections`, `maxLoginAttempts`, ...) and the user registry (`authenticationProvider`, `file`). A server with implicit TLS uses `parley.mail.imaps`. |
 
 ### Internationalized mail
 
