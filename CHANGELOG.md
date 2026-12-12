@@ -2,6 +2,10 @@
 
 ## parley-imap 2.0.0 (unreleased)
 
+### Added (2026-12-12: the refusal line of a banned or busy connection)
+
+- **`* BYE` is the line a refused connection is given** (`DEFAULT_SERVER_BUSY_MESSAGE`; `setServerBusyMessage` still overrides it). It is sent when the address is banned for too many failed logins (parley-net `loginBanFailures`, `loginBanWindow`, `loginBanTime`) and when `maxConnections` or `maxConnectionsPerClient` is reached, which used to close the connection without a word.
+
 ### Changed (2026-12-02: the DataStore)
 
 - **`FILE_SOURCE_PROP` is removed**, with the `fileSource` setting; the IMAP server's root is a path inside the suite's DataStore (`parley.mail.dataStore`, see parley-mail).

@@ -267,4 +267,18 @@ public class ImapServer extends AbstractMailServer implements IMAP {
 	public void setCreateDefaultMailboxes(boolean createDefaultMailboxes) {
 		this.createDefaultMailboxes = createDefaultMailboxes;
 	}
+
+	/** The line a client is given when the server refuses its connection: {@value}. */
+	public static final String DEFAULT_SERVER_BUSY_MESSAGE = "* BYE Too busy or too many failed logins from your address, try again later";
+
+	/**
+	 * The line for a refused connection (too many connections, or an address banned for failed logins):
+	 * the one set, else {@link #DEFAULT_SERVER_BUSY_MESSAGE}, a untagged BYE (RFC 9051 7.1.5).
+	 */
+	@Override
+	public String getServerBusyMessage() {
+		String ret = super.getServerBusyMessage();
+		return ret == null ? DEFAULT_SERVER_BUSY_MESSAGE : ret;
+	}
+
 }
