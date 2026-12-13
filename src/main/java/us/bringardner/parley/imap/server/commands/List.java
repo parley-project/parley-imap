@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 
+import us.bringardner.parley.core.cache.ExpiringCache;
 import us.bringardner.parley.imap.server.ImapParseException;
 import us.bringardner.parley.imap.server.ImapRequest;
 import us.bringardner.parley.imap.server.ImapRequestProcessor;
@@ -146,20 +147,11 @@ public class List extends BaseCommand {
 	}
 
 	/** Case-insensitive variants of the client's patterns, so LIST doesn't compile one per call. */
-	private static final Map<String, Pattern> CASE_INSENSITIVE = new LinkedHashMap<String, Pattern>(64, 0.75f, true) {
-		private static final long serialVersionUID = 1L;
-
-		@Override
-		protected boolean removeEldestEntry(Map.Entry<String, Pattern> eldest) {
-			return size() > 64;
-		}
-	};
+	private static final ExpiringCache<String, Pattern> CASE_INSENSITIVE = new ExpiringCache<>(64);
 
 	private static Pattern caseInsensitive(Pattern p) {
-		synchronized (CASE_INSENSITIVE) {
-			return CASE_INSENSITIVE.computeIfAbsent(p.pattern(),
-					rx -> Pattern.compile(rx, Pattern.CASE_INSENSITIVE | Pattern.DOTALL));
-		}
+		return CASE_INSENSITIVE.get(p.pattern(), ExpiringCache.FOREVER_NANOS, ExpiringCache.FOREVER_NANOS,
+				rx -> Pattern.compile(rx, Pattern.CASE_INSENSITIVE | Pattern.DOTALL));
 	}
 
 	static boolean matches(java.util.List<Pattern> regexes, String name) {

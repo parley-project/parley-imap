@@ -1,5 +1,6 @@
 package us.bringardner.parley.imap.server;
 
+import us.bringardner.parley.core.cache.ExpiringCache;
 import us.bringardner.parley.core.util.Hex;
 import us.bringardner.parley.io.IoUtils;
 import java.io.IOException;
@@ -7,11 +8,8 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
-import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 import us.bringardner.parley.files.FileSource;
 import us.bringardner.parley.mail.Address;
@@ -28,15 +26,8 @@ import us.bringardner.parley.mail.QuotedPrintable;
 public final class MessageStructure {
 
 	private static final int CACHE_SIZE = 2000;
-	private static final Map<String, String> CACHE = Collections
-			.synchronizedMap(new LinkedHashMap<String, String>(256, 0.75f, true) {
-				private static final long serialVersionUID = 1L;
-
-				@Override
-				protected boolean removeEldestEntry(Map.Entry<String, String> eldest) {
-					return size() > CACHE_SIZE;
-				}
-			});
+	/** Never expires: the key holds the file's length and modified time, so a changed file is a different key. */
+	private static final ExpiringCache<String, String> CACHE = new ExpiringCache<>(CACHE_SIZE);
 
 	private MessageStructure() {
 	}
@@ -61,11 +52,12 @@ public final class MessageStructure {
 	}
 
 	public static String cached(String key) {
-		return CACHE.get(key);
+		ExpiringCache.Kept<String> kept = CACHE.get(key);
+		return kept == null ? null : kept.value();
 	}
 
 	public static void cache(String key, String value) {
-		CACHE.put(key, value);
+		CACHE.put(key, value, ExpiringCache.FOREVER_NANOS, CACHE.generation());
 	}
 
 	// ------------------------------------------------------------------ part tree

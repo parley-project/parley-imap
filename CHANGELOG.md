@@ -2,6 +2,10 @@
 
 ## parley-imap 2.0.0 (unreleased)
 
+### Changed (2026-12-12: the server's two caches use the shared ExpiringCache)
+
+- The cache of ENVELOPE and BODYSTRUCTURE text (`MessageStructure`, 2,000 entries) and the cache of case-insensitive LIST patterns (64 entries) now use `us.bringardner.parley.core.cache.ExpiringCache` instead of a synchronized `LinkedHashMap` each. Behavior is the same: no lifetime (a changed file has a different key), and the least recently used entry goes when full. The LIST pattern is now compiled outside the lock, so a slow compile no longer holds up other LIST commands.
+
 ### Added (2026-12-12: the refusal line of a banned or busy connection)
 
 - **`* BYE` is the line a refused connection is given** (`DEFAULT_SERVER_BUSY_MESSAGE`; `setServerBusyMessage` still overrides it). It is sent when the address is banned for too many failed logins (parley-net `loginBanFailures`, `loginBanWindow`, `loginBanTime`) and when `maxConnections` or `maxConnectionsPerClient` is reached, which used to close the connection without a word.
