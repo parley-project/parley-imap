@@ -1,5 +1,6 @@
 package us.bringardner.parley.imap.server;
 
+import us.bringardner.parley.net.IConnection;
 import us.bringardner.parley.io.LineTooLongException;
 import java.io.FilterInputStream;
 import java.io.FilterOutputStream;
@@ -190,10 +191,10 @@ public class ImapRequestProcessor extends AbstractMailProcessor implements IMAP 
 	}
 
 	private void openStreams() throws IOException {
-		Socket s = getConnection().getSocket();
-		s.setSoTimeout(POLL_INTERVAL);
-		InputStream rawIn = s.getInputStream();
-		OutputStream rawOut = s.getOutputStream();
+		IConnection con = getConnection();
+		con.setTimeout(POLL_INTERVAL);
+		InputStream rawIn = con.getInputStream();
+		OutputStream rawOut = con.getOutputStream();
 		in = new ImapInput(new FilterInputStream(rawIn) {
 			@Override
 			public int read(byte[] b, int off, int len) throws IOException {
