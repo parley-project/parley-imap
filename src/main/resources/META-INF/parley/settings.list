@@ -7,4 +7,10 @@ prefix parley.mail.imaps
 parley.mail.imap.configFile
 parley.mail.{imap,imaps}.requireTls
 parley.mail.{imap,imaps}.defaultMailboxes
-parley.mail.{imap,imaps}.appendLimit
+parley.mail.{imap,imaps}.maxMessageSize
+
+# 2.0.0: the largest message is maxMessageSize, as SMTP's; the mail store is the data store
+renamed parley.mail.imap.appendLimit parley.mail.imap.maxMessageSize
+renamed parley.mail.imaps.appendLimit parley.mail.imaps.maxMessageSize
+renamed parley.mail.imap.root parley.mail.imap.dataStore
+renamed parley.mail.imaps.root parley.mail.imaps.dataStore

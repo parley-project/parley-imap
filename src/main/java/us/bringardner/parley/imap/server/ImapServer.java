@@ -4,6 +4,10 @@ import us.bringardner.parley.net.server.ServerMain;
 import us.bringardner.parley.mail.server.AbstractMailServer;
 import java.io.IOException;
 import java.util.ArrayDeque;
+import java.util.List;
+
+import us.bringardner.parley.core.setting.SettingDescriptor;
+import us.bringardner.parley.core.setting.SettingType;
 
 import us.bringardner.parley.files.FileSource;
 import us.bringardner.parley.iam.ParleyPrincipal;
@@ -20,7 +24,7 @@ import us.bringardner.parley.mail.store.ShareIndex;
  * Pop3Server: an {@link ImapRequestProcessor} runs each session, with one
  * command class per IMAP command from {@link ImapCommandFactory}.
  * <p>
- * Mail is shared with Pop3Server: the maildrop root is the same, a user's INBOX
+ * Mail is shared with Pop3Server: the mail store (the data store setting) is the same, a user's INBOX
  * is their POP3 maildrop, and the user's other mailboxes are kept under it (see
  * {@link MailStore}). Users come from the server's parley-iam user registry: one given with
  * {@code setUserRegistry}, or the class
@@ -48,9 +52,6 @@ public class ImapServer extends AbstractMailServer implements IMAP {
 	public static final String IMAPS_PREFIX = "parley.mail.imaps";
 	/** A settings file for the server's configuration (the file its main reads, or a launcher's). */
 	public static final String CONFIG_PROP = IMAP_PREFIX + ".configFile";
-	/** The maildrop root, shared with POP3 and SMTP so the servers share mail. */
-	public static final String ROOT_PROP = MAIL_ROOT_PROP;
-
 	/** RFC 9051 section 5.4: at least 30 minutes. The default of {@code maxIdleTime}: a session idle this long is logged out. */
 	public static final long DEFAULT_IMAP_MAX_IDLE_TIME = 30 * 60 * 1000L;
 	public static final int DEFAULT_LOGIN_FAILURE_DELAY = 1000;
@@ -59,7 +60,7 @@ public class ImapServer extends AbstractMailServer implements IMAP {
 	/** The IMAP (port 143) server's {@link #REQUIRE_TLS} */
 	public static final String REQUIRE_TLS_PROP = IMAP_PREFIX + "." + REQUIRE_TLS;
 	/** The largest message APPEND accepts; after the server's prefix. */
-	public static final String APPEND_LIMIT = "appendLimit";
+	public static final String APPEND_LIMIT = "maxMessageSize";
 	/** The IMAP (port 143) server's {@link #APPEND_LIMIT} */
 	public static final String APPEND_LIMIT_PROP = IMAP_PREFIX + "." + APPEND_LIMIT;
 	public static final long DEFAULT_APPEND_LIMIT = 100L * 1024 * 1024;
@@ -68,9 +69,11 @@ public class ImapServer extends AbstractMailServer implements IMAP {
 	/** The IMAP (port 143) server's {@link #DEFAULT_MAILBOXES} */
 	public static final String DEFAULT_MAILBOXES_PROP = IMAP_PREFIX + "." + DEFAULT_MAILBOXES;
 
-	// (read from this server's own settings, under its own prefix)
-	private volatile long appendLimit = longSetting(APPEND_LIMIT, DEFAULT_APPEND_LIMIT);
-	private volatile boolean createDefaultMailboxes = getBooleanProperty(propertyName(DEFAULT_MAILBOXES), true);
+	// (from this server's own settings, unless the application set them: see readServerSettings)
+	private volatile long appendLimit = DEFAULT_APPEND_LIMIT;
+	private volatile boolean createDefaultMailboxes = true;
+	private volatile boolean appendLimitSet;
+	private volatile boolean createDefaultMailboxesSet;
 
 	private final MailboxRegistry registry = MailboxRegistry.get();
 
@@ -93,25 +96,6 @@ public class ImapServer extends AbstractMailServer implements IMAP {
 	@Override
 	protected String getSettingsFileProperty() {
 		return CONFIG_PROP;
-	}
-
-	@Override
-	protected String getRootProperty() {
-		return ROOT_PROP;
-	}
-
-	/** A whole-number setting of this server (after its prefix), or the default when it isn't set or isn't a number */
-	private long longSetting(String name, long defaultValue) {
-		String v = getProperty(propertyName(name));
-		if (v == null || v.trim().isEmpty()) {
-			return defaultValue;
-		}
-		try {
-			return Long.parseLong(v.trim());
-		} catch (NumberFormatException e) {
-			logError("Not a number: " + propertyName(name) + "=" + v);
-			return defaultValue;
-		}
 	}
 
 	public ImapServer() {
@@ -169,17 +153,49 @@ public class ImapServer extends AbstractMailServer implements IMAP {
 		warnIfNoAccessControl();
 	}
 
-	/** This server's own settings, read when it is made and again when the start has read its file */
-	private void readServerSettings() {
-		setRequireTls(getBooleanProperty(propertyName(REQUIRE_TLS), false));
+	/** This server's own settings, read when it is made, when the start has read its file and when values are applied */
+	@Override
+	protected void readServerSettings() {
+		String tls = setting(REQUIRE_TLS);
+		if (tls != null) {
+			setRequireTls(Boolean.parseBoolean(tls));
+		}
+		if (!appendLimitSet) {
+			appendLimit = appendLimitSetting();
+		}
+		if (!createDefaultMailboxesSet) {
+			createDefaultMailboxes = setting(DEFAULT_MAILBOXES, true);
+		}
+	}
+
+	/** The largest message's size setting, or the default when it isn't set or isn't a number */
+	private long appendLimitSetting() {
+		try {
+			return setting(APPEND_LIMIT, DEFAULT_APPEND_LIMIT);
+		} catch (NumberFormatException e) {
+			logError("Not a number: " + propertyName(APPEND_LIMIT) + "=" + setting(APPEND_LIMIT));
+			return DEFAULT_APPEND_LIMIT;
+		}
 	}
 
 	@Override
-	protected void settingsRead(boolean fromFile) throws java.io.IOException {
-		super.settingsRead(fromFile);
-		if (fromFile) {
-			readServerSettings();
-		}
+	public List<SettingDescriptor> getSettingDescriptors() {
+		List<SettingDescriptor> ret = super.getSettingDescriptors();
+		ret.add(SettingDescriptor.builder(APPEND_LIMIT, SettingType.WHOLE_NUMBER).section("Mail limits")
+				.label("Largest message").description("The largest message APPEND accepts, in bytes.")
+				.defaultValue(String.valueOf(DEFAULT_APPEND_LIMIT)).min(0)
+				.setter(v -> {
+					appendLimitSet = false;
+					give(APPEND_LIMIT, v);
+				}).getter(() -> String.valueOf(appendLimit)).build());
+		ret.add(SettingDescriptor.builder(DEFAULT_MAILBOXES, SettingType.TRUE_FALSE).section("Mailboxes")
+				.label("Default mailboxes").description("Make Sent, Drafts, Trash, Junk and Archive for a new user.")
+				.defaultValue("true")
+				.setter(v -> {
+					createDefaultMailboxesSet = false;
+					give(DEFAULT_MAILBOXES, v);
+				}).getter(() -> String.valueOf(createDefaultMailboxes)).build());
+		return ret;
 	}
 
 	/** Unsaved flag changes are saved after the sessions end and while the store's locks still work. */
@@ -258,6 +274,7 @@ public class ImapServer extends AbstractMailServer implements IMAP {
 
 	public void setAppendLimit(long appendLimit) {
 		this.appendLimit = appendLimit;
+		this.appendLimitSet = true;
 	}
 
 	public boolean isCreateDefaultMailboxes() {
@@ -266,6 +283,7 @@ public class ImapServer extends AbstractMailServer implements IMAP {
 
 	public void setCreateDefaultMailboxes(boolean createDefaultMailboxes) {
 		this.createDefaultMailboxes = createDefaultMailboxes;
+		this.createDefaultMailboxesSet = true;
 	}
 
 	/** The line a client is given when the server refuses its connection: {@value}. */

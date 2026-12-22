@@ -2,6 +2,12 @@
 
 ## parley-imap 2.0.0 (unreleased)
 
+### Changed (2026-12-22: ImapServer runs on ParleyServer)
+
+- `ImapServer` runs on parley-net's hub (through parley-mail's `AbstractMailServer`, now a `ParleyServer`), describes its settings and is listed in `META-INF/services`, so a program such as parley-server-admin can install it.
+- **`appendLimit` is now `maxMessageSize`** (default still 100 MB).
+- **`ROOT_PROP` and `parley.mail.root` are removed**: the mail store is `dataStore` (`parley.mail.dataStore` for all the mail servers).
+
 ### Changed (2026-12-12: the server's two caches use the shared ExpiringCache)
 
 - The cache of ENVELOPE and BODYSTRUCTURE text (`MessageStructure`, 2,000 entries) and the cache of case-insensitive LIST patterns (64 entries) now use `us.bringardner.parley.core.cache.ExpiringCache` instead of a synchronized `LinkedHashMap` each. Behavior is the same: no lifetime (a changed file has a different key), and the least recently used entry goes when full. The LIST pattern is now compiled outside the lock, so a slow compile no longer holds up other LIST commands.

@@ -23,7 +23,7 @@ Requires Java 11 or later. Depends on `parley-mail`, `parley-net` and `parley-ia
 > `us.bringardner.parley.imap`. The server's mail store moved to parley-mail
 > (`us.bringardner.parley.mail.store`). Property names that start with a class name change with the
 > package; the `JImap.*` and `ImapServer.*` properties are unchanged. In 2.0.0 every property was renamed
-> (`parley.mail.imap.*`, `parley.mail.root`): see the CHANGELOG.
+> (`parley.mail.imap.*`, `parley.mail.dataStore`): see the CHANGELOG.
 
 ## Build
 
@@ -51,14 +51,14 @@ against the directory (parley-mail's format), and parley-pop3 tests its side.
 
 ```java
 ImapServer server = new ImapServer();          // port 143
-server.setMaildropRoot(rootFileSource);        // the same root as Pop3Server
+server.setMaildropRoot(rootFileSource);        // the same store as Pop3Server, else the dataStore setting
 server.start();
 ```
 
 Mail is delivered by SMTP, or by your code through the user's parley-mail store (`MailStore.deliver`); IMAP itself
 only adds messages with APPEND, COPY and MOVE.
 
-Or from the command line: `java us.bringardner.parley.imap.server.ImapServer -Dparley.mail.imap.port=1143 -Dparley.mail.root=/var/mail/pop3`
+Or from the command line: `java us.bringardner.parley.imap.server.ImapServer -Dparley.mail.imap.port=1143 -Dparley.mail.dataStore=/var/mail`
 
 `ImapServer.main` runs IMAP and, when there is a TLS key store, IMAP with implicit TLS (skipped with a
 warning otherwise), with parley-net's `ServerMain.run`: settings from `parley-imap.properties` in the
@@ -83,9 +83,8 @@ maildrop, other mailboxes are directories under `<inbox>/.mailboxes`, and each h
 See the parley-mail README for the layout. New users get Sent, Drafts, Trash, Junk and Archive;
 turn this off with `parley.mail.imap.defaultMailboxes=false`.
 
-Several servers (IMAP, POP3, SMTP, in one JVM or any number of them) can share a store when the
-store's own settings allow it (`sharing=host` or `cluster` in `.parley-store.properties`; `off` is one
-server at a time). A session sees other
+Several servers (IMAP, POP3, SMTP, in one JVM or any number of them) share a store as the
+`sharedStore` setting says: `host` (the default) or `cluster`; `off` is one server at a time. A session sees other
 servers' changes at its next NOOP, IDLE check or command, within a second. If another server deletes
 and recreates the selected mailbox (a new UIDVALIDITY), the session gets `OK [CLOSED]` and must
 select it again. See "Several servers on one store" in the parley-mail README.
@@ -130,15 +129,15 @@ index (`.imap-shares`, kept by parley-mail when ACLs change). A user can CREATE 
 |---|---|---|
 | `parley.mail.imap.port` | 143 | Port (used by `ImapServer.main`) |
 | `parley.mail.imaps.port` | 993 | Port of IMAP with implicit TLS (`imaps`, which runs when `parley.servers` lists it and it has a key store) |
-| `parley.mail.root` | (required) | Maildrop root, shared with POP3 and SMTP; the store has its own settings (see parley-mail) |
-| `parley.mail.dataStore` | none | Where the servers keep their data: a path on the default file system or a `filesource:` URL (any file system). `parley.mail.root` is a path inside it; with no root the data store is the root |
+| `parley.mail.dataStore` | (required) | The mail store, a path or a `filesource:` URL; the same for SMTP, POP3 and IMAP |
 | `parley.mail.imap.maxIdleTime` | `30m` | Idle sessions get `* BYE` and are closed (a duration: `45m`, `1h`; a bare number is ms; 0 never). RFC 9051 requires at least 30 minutes. `setMaxIdleTime()` |
 | `parley.mail.imap.loginFailureDelay` | 1000 ms | Delay before replying to a failed login (parley-net counts them). The connection is closed, after `* BYE`, after `maxLoginAttempts` failures (3). `setLoginFailureDelay()` |
 | `parley.mail.imap.requireTls` | false | Advertise LOGINDISABLED and refuse LOGIN and AUTHENTICATE until STARTTLS. `setRequireTls()` |
-| `parley.mail.imap.appendLimit` | 104857600 | Largest message APPEND accepts; larger ones get `NO [TOOBIG]`. `setAppendLimit()` |
+| `parley.mail.imap.maxMessageSize` | 104857600 | Largest message APPEND accepts; larger ones get `NO [TOOBIG]`. `setAppendLimit()` |
+| `parley.mail.imap.sharedStore` | host | How the store is shared: `off`, `host` or `cluster` |
 | `parley.mail.imap.defaultMailboxes` | true | Create the special-use mailboxes for new users |
 | `parley.mail.imap.keyStoreName`, `parley.mail.imap.keyStorePassword`, `parley.mail.imap.keyStoreType` | none | Key store for STARTTLS and implicit TLS. STARTTLS is offered only when one is configured. |
-| `parley.mail.imap.*` | | The listener's own settings use its prefix: the key store, the limits of parley-core's `AbstractCoreServer` (`maxConnections`, `maxLoginAttempts`, ...) and the user registry (`authenticationProvider`, `file`). A server with implicit TLS uses `parley.mail.imaps`. |
+| `parley.mail.imap.*` | | The listener's own settings use its prefix: the key store, the limits of parley-net's `ParleyServer` (`maxConnections`, `maxLoginAttempts`, ...) and the user registry (`authenticationProvider`, `file`). A server with implicit TLS uses `parley.mail.imaps`. `dataStore`, `sharedStore`, `hostname` and the key store fall back to `parley.mail.<name>` (parley-mail). |
 
 ### Internationalized mail
 
