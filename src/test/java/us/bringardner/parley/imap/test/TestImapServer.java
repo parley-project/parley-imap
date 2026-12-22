@@ -69,6 +69,7 @@ public class TestImapServer {
 		server = new ImapServer(0, ImapServer.IMAP_NAME, false);
 		server.setMaildropRoot(root);
 		server.setLoginFailureDelay(0);
+		server.addListener("strict", 0, null, false).setRequireTls(true);
 		server.startAndWait(10000);
 		port = server.getLocalPort();
 	}
@@ -327,6 +328,32 @@ public class TestImapServer {
 		} finally {
 			// back to the registry made from the test settings
 			server.setUserRegistry(null);
+		}
+	}
+
+	private static int strictPort(ImapServer s) {
+		for (us.bringardner.parley.net.server.ParleyListener l : s.getListeners()) {
+			if (l.getName().equals("strict")) {
+				return l.getLocalPort();
+			}
+		}
+		throw new AssertionError("no port named strict");
+	}
+
+	/** A port that requires TLS does, though the server and its own port don't. */
+	@Test
+	public void testRequireTlsOnOnePort() throws Exception {
+		try (ImapClient c = new ImapClient(strictPort(server))) {
+			assertTrue(c.greeting.contains("LOGINDISABLED"), c.greeting);
+			assertTrue(tagged(c.cmd("LOGIN tony secret")).contains("NO [PRIVACYREQUIRED]"));
+			c.send("s1 STARTTLS");
+			assertTrue(c.readLine().startsWith("s1 OK"));
+			c.startTls();
+			c.login("tony", "secret");
+		}
+		try (ImapClient c = connect()) {
+			assertFalse(c.greeting.contains("LOGINDISABLED"), c.greeting);
+			c.login("tony", "secret");
 		}
 	}
 
