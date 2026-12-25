@@ -29,6 +29,7 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
 
 import us.bringardner.parley.files.FileSource;
 import us.bringardner.parley.files.FileSourceFactory;
@@ -46,6 +47,7 @@ import us.bringardner.parley.logging.testing.ErrorsExpected;
  * message larger than the test heap.
  */
 @ErrorsExpected
+@Tag("smoke")
 public class TestImapServer {
 
 	private static final String KEYSTORE = scratchFile("pop3keystore.p12");
