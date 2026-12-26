@@ -49,7 +49,8 @@ public class ImapRequestProcessor extends AbstractMailProcessor implements IMAP 
 
 	private static final long serialVersionUID = 1L;
 
-	/** Principal attribute: the user's maildrop (INBOX) directory, as for POP3. */
+	/** @deprecated a user's maildrop follows from the user name ({@code Maildrops}); the attribute is not read */
+	@Deprecated
 	public static final String PARAMETER_MAILDROP = "maildrop";
 
 	public enum LoginResult {

@@ -1,5 +1,6 @@
 package us.bringardner.parley.imap.server;
 
+import us.bringardner.parley.mail.store.Maildrops;
 import us.bringardner.parley.net.server.ServerMain;
 import us.bringardner.parley.mail.server.AbstractMailServer;
 import java.io.IOException;
@@ -208,12 +209,11 @@ public class ImapServer extends AbstractMailServer implements IMAP {
 	}
 
 	/**
-	 * A user's INBOX directory: the principal's {@code maildrop} attribute, or the
-	 * user name, inside the maildrop root (the same directory Pop3Server uses).
+	 * A user's INBOX directory, which follows from the user's name (see
+	 * {@link Maildrops}), inside the maildrop root (the same directory Pop3Server uses).
 	 */
 	public FileSource getInboxDirectory(ParleyPrincipal principal) throws IOException {
-		Object param = principal.getAttribute(ImapRequestProcessor.PARAMETER_MAILDROP);
-		return getInboxDirectory(param != null ? param.toString() : principal.getName());
+		return getInboxDirectory(Maildrops.of(principal.getName()));
 	}
 
 	public FileSource getInboxDirectory(String path) throws IOException {

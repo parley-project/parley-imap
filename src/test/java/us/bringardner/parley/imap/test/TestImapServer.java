@@ -834,7 +834,7 @@ public class TestImapServer {
 	 */
 	@Test
 	public void testInboxIsTheMaildrop() throws Exception {
-		FileSource team = reset("team");
+		FileSource team = reset("team1");
 		try (ImapClient c = login("team1", "secret")) {
 			c.ok("SELECT INBOX");
 			c.ok("CREATE Folder");

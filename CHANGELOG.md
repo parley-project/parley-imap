@@ -2,6 +2,13 @@
 
 ## parley-imap 2.0.0 (unreleased)
 
+### Changed (2026-12-26: a user's maildrop follows from the user name)
+
+- Mail for `name@domain` is in `domain/name` under the maildrop root (the name alone for a user of no domain). The
+  `maildrop` attribute is no longer read, so two users can't share one maildrop.
+- **Before upgrading:** move the mail of any user whose folder was elsewhere, such as a folder named by the whole
+  address (`name@domain`), which was the default for a user with no `maildrop` attribute.
+
 ### Changed (2026-12-26: the user registry is made when the server starts)
 
 - Making a mail server no longer makes its user registry, so a program that only asks a server for its settings

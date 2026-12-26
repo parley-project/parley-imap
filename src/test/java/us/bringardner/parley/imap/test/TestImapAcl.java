@@ -42,10 +42,8 @@ public class TestImapAcl {
 		server.setLoginFailureDelay(0);
 		server.setUserRegistry(ServerTestSupport.registry(
 				"alice@x.us, pw, READ|WRITE",
-				"s1@x.us, pw, READ|WRITE, maildrop=shared/box",
 				"olga@x.us, pw, READ|WRITE",
 				"erin@x.us, pw, READ|WRITE",
-				"s2@x.us, pw, READ|WRITE, maildrop=shared/box",
 				"bob@x.us, pw, READ|WRITE",
 				"carol@x.us, pw, READ|WRITE, groups=sales@x.us",
 				"dave@other.com, pw, READ|WRITE",
@@ -142,7 +140,7 @@ public class TestImapAcl {
 			a.ok("SETACL Projects bob@x.us lr");
 			assertEquals("* ACL Projects alice@x.us lrswipkxteacd bob@x.us lr", a.ok("GETACL Projects").get(0));
 		}
-		FileSource file = server.getInboxDirectory("alice@x.us").getChild(".mailboxes").getChild("_projects").getChild(MailboxAcl.FILE);
+		FileSource file = server.getInboxDirectory("x.us/alice").getChild(".mailboxes").getChild("_projects").getChild(MailboxAcl.FILE);
 		assertTrue(file.exists(), "in the mailbox's folder");
 		assertTrue(root.getChild(ShareIndex.FILE).exists(), "the share index");
 
@@ -325,17 +323,6 @@ public class TestImapAcl {
 		}
 		try (ImapClient a = login("olga@x.us")) {
 			a.ok("DELETEACL INBOX erin@x.us");
-		}
-	}
-
-	@Test
-	public void usersWhoShareAMaildropKeepTheirRights() throws Exception {
-		try (ImapClient s1 = login("s1@x.us")) {
-			s1.ok("SETACL INBOX bob@x.us lr");
-		}
-		try (ImapClient s2 = login("s2@x.us")) {
-			assertEquals("* MYRIGHTS INBOX lrswipkxteacd", s2.ok("MYRIGHTS INBOX").get(0));
-			assertTrue(tagged(s2.ok("SELECT INBOX")).contains("[READ-WRITE]"));
 		}
 	}
 }
