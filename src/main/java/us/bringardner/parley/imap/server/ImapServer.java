@@ -148,9 +148,6 @@ public class ImapServer extends AbstractMailServer implements IMAP {
 			}
 		});
 		readServerSettings();
-
-		// make the user registry now (authenticationProvider property), or warn that there is none
-		warnIfNoAccessControl();
 	}
 
 	/** This server's own settings, read when it is made, when the start has read its file and when values are applied */

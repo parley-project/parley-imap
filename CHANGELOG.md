@@ -2,6 +2,11 @@
 
 ## parley-imap 2.0.0 (unreleased)
 
+### Changed (2026-12-26: the user registry is made when the server starts)
+
+- Making a mail server no longer makes its user registry, so a program that only asks a server for its settings
+  doesn't open the registry. A registry that can't be made is now the server's startup error.
+
 ### Added (2026-12-22: Require TLS per port)
 
 - **Require TLS can be set on each port** (Ports, `requireTls`): logins and the capabilities offered follow the port the client came in on. Empty is the server's setting.
