@@ -2,6 +2,10 @@
 
 ## parley-imap 2.0.0 (unreleased)
 
+### Added (2026-12-30: usual ports in the settings)
+
+- A new installation is offered port 993 with TLS, and the Ports setting lists the usual ports. The defaults are unchanged.
+
 ### Changed (2026-12-26: a user's maildrop follows from the user name)
 
 - Mail for `name@domain` is in `domain/name` under the maildrop root (the name alone for a user of no domain). The

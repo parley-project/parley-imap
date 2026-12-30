@@ -193,6 +193,21 @@ public class ImapServer extends AbstractMailServer implements IMAP {
 					createDefaultMailboxesSet = false;
 					give(DEFAULT_MAILBOXES, v);
 				}).getter(() -> String.valueOf(createDefaultMailboxes)).build());
+		ret.replaceAll(d -> {
+			switch (d.getKey()) {
+			case PROPERTY_PORT:
+				return d.withSuggestedValue(String.valueOf(IMAPS_PORT));
+			case PROPERTY_SECURE:
+			case PROPERTY_REQUIRE_TLS:
+				return d.withSuggestedValue("true");
+			case PROPERTY_LISTENERS:
+				return d.withDescription("The ports listened on besides the server's own. Usual ports: " + IMAPS_PORT
+						+ " (the server's own port) with TLS on, for current mail programs; " + IMAP_PORT
+						+ " with TLS off and Require TLS on, only for older ones. Ports with TLS or Require TLS need a key store.");
+			default:
+				return d;
+			}
+		});
 		return ret;
 	}
 
